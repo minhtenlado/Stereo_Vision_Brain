@@ -1,4 +1,4 @@
-# KiCad: lịch sử lưu, file khóa, bản sao lưu và trạng thái riêng của từng máy
+# KiCad: local history, lock files, backups and per-user state
 .history/
 *-backups/
 _autosave-*
@@ -7,11 +7,11 @@ _autosave-*
 *.kicad_prl
 fp-info-cache
 
-# Plugin Fabrication Toolkit
+# Fabrication Toolkit plugin
 fabrication-toolkit-options.json
 production/backups/
 
-# Ảnh chụp màn hình và file của hệ điều hành
+# Screenshots and operating system files
 Screenshot*.png
 Thumbs.db
 desktop.ini

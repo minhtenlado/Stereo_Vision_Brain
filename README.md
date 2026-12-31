@@ -8,45 +8,45 @@
 ![PCB](https://img.shields.io/badge/PCB-6%20copper%20layers-147d64?style=flat-square)
 ![Hardware](https://img.shields.io/badge/Hardware-prototype%20pending-e7a12f?style=flat-square)
 
-![Stereo Vision Brain, ảnh 3D](images/board_3D.jpg)
+![Stereo Vision Brain, 3D view](images/board_3D.jpg)
 
 > [!IMPORTANT]
-> **Trạng thái:** schematic và PCB đã đi dây xong. Bo **chưa chạy DRC lần cuối, chưa xuất file sản xuất và chưa được gia công**. Các việc còn lại nằm ở [mục 8](#8-project-status).
+> **Status:** the schematic and PCB routing are complete. The **final DRC has not been run, no production files have been exported, and no board has been built yet**. See [section 8](#8-project-status) for the remaining work.
 
-**Xem nhanh:** [Schematic PDF](schematic.pdf) · [Thư viện KiCad](lib/)
+**Quick links:** [Schematic PDF](schematic.pdf) · [KiCad library](lib/)
 
-**Mục lục:** [1. Thông số](#1-specifications) · [2. Sơ đồ khối](#2-system-architecture) · [3. Đầu nối](#3-connectors--pinout) · [4. Chân GPIO](#4-gpio-map) · [5. Nguồn](#5-power) · [6. PCB](#6-pcb) · [7. Thư mục và cách mở](#7-project-files) · [8. Trạng thái](#8-project-status) · [9. Giấy phép](#9-license)
+**Contents:** [1. Specifications](#1-specifications) · [2. System Architecture](#2-system-architecture) · [3. Connectors & Pinout](#3-connectors--pinout) · [4. GPIO Map](#4-gpio-map) · [5. Power](#5-power) · [6. PCB](#6-pcb) · [7. Project Files](#7-project-files) · [8. Project Status](#8-project-status) · [9. License](#9-license)
 
 ## 1. Specifications
 
-| Hạng mục | Thông số |
+| Item | Details |
 | --- | --- |
-| Module chính | **Raspberry Pi CM5** (U1, mã CM5108064B): 8 GB RAM, 64 GB eMMC, có Wi-Fi |
-| Camera | 2 cổng MIPI CSI 4 lane, 22 chân 0.5 mm (J8, J9) |
-| Màn hình | Micro HDMI (J4); MIPI DSI 4 lane (J19), dùng chung đường MIPI với camera J9 qua **TS3DV642** (U40) |
-| SSD | Khe M.2 Key M (J1), PCIe x1, cỡ 2242 hoặc 2280 |
-| Mạng | Gigabit Ethernet, RJ45 có sẵn biến áp (T1) |
-| USB | 2 cổng USB 3.0 Type-A (J3), mỗi cổng giới hạn 1 A |
-| CAN FD | **MCP2518FD** (U2) và **MCP2558FD** (U5), có điện trở đầu cuối bật bằng SW3 |
-| Vi điều khiển phụ | **RP2040** (U3) kèm flash 16 MB (U6), nối CM5 qua UART và SWD |
-| Cảm biến | IMU 6 trục **ICM-42688-P** (U7), nối RP2040 qua SPI |
-| Điều khiển robot | 6 ngõ PWM 5 V, 2 encoder A/B/Z, nút dừng khẩn cách ly bằng optocoupler |
-| Hỗ trợ camera | Xung trigger ra ngoài (J10), nguồn dòng cho đèn IR (J11) |
-| Nạp và debug | USB-C nạp eMMC (J12), USB-C console qua **CP2102N** (J13), SWD cho RP2040 (J7) |
-| Nguồn vào | Jack 12 VDC 5.5 × 2.5 mm, có cầu chì, chống ngược cực và eFuse **TPS26631** (U18) |
-| RTC | RTC có sẵn trong CM5, pin CR2032 (BT1) |
-| PCB | 160 × 110 mm, 6 lớp, dày 1.6 mm, linh kiện nằm hết ở mặt trên |
+| Main module | **Raspberry Pi CM5** (U1, part number CM5108064B): 8 GB RAM, 64 GB eMMC, Wi-Fi |
+| Cameras | 2 × MIPI CSI, 4 lanes, 22-pin 0.5 mm (J8, J9) |
+| Display | Micro HDMI (J4); 4-lane MIPI DSI (J19), which shares its MIPI port with camera J9 through **TS3DV642** (U40) |
+| SSD | M.2 Key M slot (J1), PCIe x1, size 2242 or 2280 |
+| Network | Gigabit Ethernet, RJ45 with integrated magnetics (T1) |
+| USB | 2 × USB 3.0 Type-A (J3), limited to 1 A per port |
+| CAN FD | **MCP2518FD** (U2) and **MCP2558FD** (U5), termination switched by SW3 |
+| Co-processor | **RP2040** (U3) with 16 MB flash (U6), connected to the CM5 over UART and SWD |
+| Sensor | 6-axis IMU **ICM-42688-P** (U7), connected to the RP2040 over SPI |
+| Robot control | 6 × 5 V PWM outputs, 2 × A/B/Z encoder inputs, opto-isolated emergency stop |
+| Camera support | External trigger output (J10), constant-current IR LED driver (J11) |
+| Flashing and debug | USB-C for eMMC flashing (J12), USB-C console through **CP2102N** (J13), RP2040 SWD (J7) |
+| Power input | 12 VDC barrel jack, 5.5 × 2.5 mm, with fuse, reverse-polarity protection and **TPS26631** eFuse (U18) |
+| RTC | Built into the CM5, CR2032 backup cell (BT1) |
+| PCB | 160 × 110 mm, 6 layers, 1.6 mm thick, all components on the top side |
 
 ## 2. System Architecture
 
 ```mermaid
 flowchart LR
     CAM0["Camera 0<br/>J8"] -->|"MIPI0"| CM5["U1 Raspberry Pi CM5"]
-    CAM1["Camera 1<br/>J9"] --> MUX["U40 TS3DV642<br/>chọn bằng SW8"]
+    CAM1["Camera 1<br/>J9"] --> MUX["U40 TS3DV642<br/>selected by SW8"]
     MUX -->|"MIPI1"| CM5
-    CM5 --> MUX --> DSI["Màn DSI<br/>J19"]
+    CM5 --> MUX --> DSI["DSI display<br/>J19"]
     CM5 --> HDMI["Micro HDMI<br/>J4"]
-    CM5 <-->|"PCIe x1"| SSD["SSD M.2<br/>J1"]
+    CM5 <-->|"PCIe x1"| SSD["M.2 SSD<br/>J1"]
     CM5 <-->|"1000BASE-T"| ETH["RJ45<br/>T1"]
     CM5 <--> USB["USB 3.0 x2<br/>J3"]
     CM5 <-->|"SPI0"| CAN["U2, U5 CAN FD<br/>J6"]
@@ -54,199 +54,199 @@ flowchart LR
     RP <-->|"SPI"| IMU["U7 IMU"]
     RP --> PWM["PWM x6<br/>J15"]
     ENC["Encoder x2<br/>J17, J18"] --> RP
-    ESTOP["Dừng khẩn<br/>J14"] --> RP
+    ESTOP["Emergency stop<br/>J14"] --> RP
     RP -->|"trigger"| TRIG["J10"]
-    RP --> IR["Đèn IR<br/>J11"]
+    RP --> IR["IR LED<br/>J11"]
 ```
 
 ## 3. Connectors & Pinout
 
-| Đầu nối | Vị trí | Dùng cho | Thứ tự chân |
+| Connector | Location | Function | Pinout |
 | --- | --- | --- | --- |
-| **J2** | Mép trên | Nguồn vào 12 VDC | Cực dương ở giữa |
-| **T1** | Mép trên | Gigabit Ethernet | RJ45 |
-| **J3** | Mép trên | USB 3.0 Type-A, hai tầng | USB 3.0 |
-| **J4** | Mép trên | Màn hình | Micro HDMI, loại D |
-| **J12** | Mép trên | Nạp eMMC của CM5 | USB-C, USB 2.0 |
-| **J13** | Mép trên | Console của CM5 qua CP2102N | USB-C, USB 2.0 |
-| **J8** | Mép phải | Camera 0, chữ in `CSI_CAMERA_1` | 1 `3V3` · 22 `GND` |
-| **J9** | Mép phải | Camera 1, chữ in `CSI_CAMERA_2` | 1 `3V3` · 22 `GND` |
-| **J6** | Mép trái | CAN FD | 1 `5V` · 2 `CANH` · 3 `CANL` · 4 `GND` |
-| **J16** | Mép trái | UART2 của CM5, mức 3.3 V | 1 `5V` · 2 `TX` · 3 `RX` · 4 `CTS` · 5 `RTS` · 6 `GND` |
-| **J14** | Mép trái | Nút dừng khẩn, tiếp điểm thường đóng | 1 và 2 |
-| **J15** | Mép dưới | PWM 5 V cho servo hoặc ESC | 1 `5V` · 2–7 `PWM1`–`PWM6` · 8 `GND` |
-| **J17**, **J18** | Mép dưới | Encoder 1, encoder 2 | 1 `5V` · 2 `A` · 3 `B` · 4 `Z` · 5 `GND` |
-| **J7** | Mép dưới | SWD của RP2040 | 1 `SWCLK` · 2 `GND` · 3 `SWDIO` |
-| **J20** | Mép dưới | Nguồn 5 V cho màn DSI | 1 `5V` · 2 `5V` · 3 `GND` |
-| **J10** | Mép dưới | Trigger camera | 1 `TRIG` · 2 `GND` · 3 `TRIG` · 4 `GND` · 5 `VTRIG` |
-| **J11** | Mép dưới | Đèn IR | 1 `LED+` · 2 để trống · 3 `LED−` |
-| **J19** | Trong bo | Màn hình DSI | 1 `3V3` · 22 `GND` |
-| **J1** | Trong bo | SSD | M.2 Key M |
-| **J5** | Trong bo | Quạt 5 V, 4 dây | 1 `5V` · 2 `PWM` · 3 `GND` · 4 `TACHO` |
+| **J2** | Top edge | 12 VDC power input | Center positive |
+| **T1** | Top edge | Gigabit Ethernet | RJ45 |
+| **J3** | Top edge | USB 3.0 Type-A, stacked | USB 3.0 |
+| **J4** | Top edge | Display | Micro HDMI, Type D |
+| **J12** | Top edge | CM5 eMMC flashing | USB-C, USB 2.0 |
+| **J13** | Top edge | CM5 console through CP2102N | USB-C, USB 2.0 |
+| **J8** | Right edge | Camera 0, silkscreen `CSI_CAMERA_1` | 1 `3V3` · 22 `GND` |
+| **J9** | Right edge | Camera 1, silkscreen `CSI_CAMERA_2` | 1 `3V3` · 22 `GND` |
+| **J6** | Left edge | CAN FD | 1 `5V` · 2 `CANH` · 3 `CANL` · 4 `GND` |
+| **J16** | Left edge | CM5 UART2, 3.3 V logic | 1 `5V` · 2 `TX` · 3 `RX` · 4 `CTS` · 5 `RTS` · 6 `GND` |
+| **J14** | Left edge | Emergency stop, normally closed contact | 1 and 2 |
+| **J15** | Bottom edge | 5 V PWM for servos or ESCs | 1 `5V` · 2–7 `PWM1`–`PWM6` · 8 `GND` |
+| **J17**, **J18** | Bottom edge | Encoder 1, encoder 2 | 1 `5V` · 2 `A` · 3 `B` · 4 `Z` · 5 `GND` |
+| **J7** | Bottom edge | RP2040 SWD | 1 `SWCLK` · 2 `GND` · 3 `SWDIO` |
+| **J20** | Bottom edge | 5 V supply for the DSI display | 1 `5V` · 2 `5V` · 3 `GND` |
+| **J10** | Bottom edge | Camera trigger | 1 `TRIG` · 2 `GND` · 3 `TRIG` · 4 `GND` · 5 `VTRIG` |
+| **J11** | Bottom edge | IR LED | 1 `LED+` · 2 not connected · 3 `LED−` |
+| **J19** | On board | DSI display | 1 `3V3` · 22 `GND` |
+| **J1** | On board | SSD | M.2 Key M |
+| **J5** | On board | 5 V fan, 4-wire | 1 `5V` · 2 `PWM` · 3 `GND` · 4 `TACHO` |
 
 > [!WARNING]
-> J8, J9 và J19 đánh số ngược với cáp 22 chân của Raspberry Pi: chân *n* của cáp nằm ở chân *23 − n* của đầu nối. Hãy so với cáp và camera thật trước khi cắm.
+> J8, J9 and J19 are numbered in reverse compared with the Raspberry Pi 22-pin cable: cable pin *n* lands on connector pin *23 − n*. Check against the actual cable and camera before connecting anything.
 
-### Công tắc, nút nhấn, jumper và LED
+### Switches, buttons, jumpers and LEDs
 
-| Ký hiệu | Chức năng |
+| Reference | Function |
 | --- | --- |
-| **SW1** `BOOT / WP` | Gạt 1: đưa CM5 vào chế độ nạp eMMC. Gạt 2: khóa ghi EEPROM |
-| **SW2** | Nút nguồn của CM5 |
-| **SW3** `TERM 120R` | Bật cả hai để nối điện trở đầu cuối CAN |
-| **SW4** `BOOTSEL`, **SW5** `RUN` | Đưa RP2040 vào chế độ nạp, reset RP2040 |
-| **SW6**, **SW7** | Nút người dùng của CM5, của RP2040 |
-| **SW8** `CAM1 / DSI` | Chọn camera 1 hoặc màn DSI. Chỉ gạt khi đã tắt nguồn |
-| **JP1**, **JP2** | Đóng để tắt Wi-Fi, tắt Bluetooth |
-| **JP3** `VTRIG` | Chọn mức trigger 1.8 V (mặc định) hoặc 3.3 V |
-| **D1** xanh lá, **D2** vàng | CM5 có nguồn, CM5 đang hoạt động |
-| **D8**, **D9**, **D10** | Có `+5V`, `+3.3V`, `M2_3.3V` |
-| **D12**, **D13** | Console đang phát, đang thu |
-| **D3**, **D5** | SSD hoạt động, trạng thái RP2040 |
-| **D15**, **D16**, **D17** | LED người dùng `SYS`, `CAM` và báo dừng khẩn |
+| **SW1** `BOOT / WP` | Switch 1: puts the CM5 in eMMC flashing mode. Switch 2: write-protects the EEPROM |
+| **SW2** | CM5 power button |
+| **SW3** `TERM 120R` | Turn both switches on to connect the CAN termination |
+| **SW4** `BOOTSEL`, **SW5** `RUN` | Puts the RP2040 in bootloader mode, resets the RP2040 |
+| **SW6**, **SW7** | User buttons for the CM5 and the RP2040 |
+| **SW8** `CAM1 / DSI` | Selects camera 1 or the DSI display. Change it only with the power off |
+| **JP1**, **JP2** | Close to disable Wi-Fi, close to disable Bluetooth |
+| **JP3** `VTRIG` | Selects the trigger level: 1.8 V (default) or 3.3 V |
+| **D1** green, **D2** yellow | CM5 power, CM5 activity |
+| **D8**, **D9**, **D10** | `+5V`, `+3.3V` and `M2_3.3V` present |
+| **D12**, **D13** | Console transmit, console receive |
+| **D3**, **D5** | SSD activity, RP2040 status |
+| **D15**, **D16**, **D17** | User LEDs `SYS` and `CAM`, emergency stop indicator |
 
-### Nạp hệ điều hành vào eMMC
+### Flashing the operating system to eMMC
 
-1. Tắt nguồn, gạt SW1 số 1 sang ON.
-2. Cắm J12 vào máy tính rồi mới cấp 12 V vào J2.
-3. Chạy [`rpiboot`](https://github.com/raspberrypi/usbboot), sau đó ghi hệ điều hành bằng Raspberry Pi Imager.
-4. Ngắt nguồn, gạt SW1 số 1 về OFF, rút J12 rồi cấp nguồn lại.
+1. Turn the power off and set SW1 switch 1 to ON.
+2. Connect J12 to a computer first, then apply 12 V to J2.
+3. Run [`rpiboot`](https://github.com/raspberrypi/usbboot), then write the operating system with Raspberry Pi Imager.
+4. Turn the power off, set SW1 switch 1 back to OFF, unplug J12, then apply power again.
 
-J12 không cấp nguồn cho bo.
+J12 does not power the board.
 
 ## 4. GPIO Map
 
-| CM5 | Dùng cho | CM5 | Dùng cho |
+| CM5 | Function | CM5 | Function |
 | --- | --- | --- | --- |
-| GPIO4, 5, 6, 7 | UART2 `TX`, `RX`, `CTS`, `RTS` ra J16 | GPIO18, 19 | LED `SYS`, `CAM` |
-| GPIO8, 9, 10, 11 | SPI0 `CE0`, `MISO`, `MOSI`, `SCLK` tới CAN | GPIO20 | Nút SW6 |
-| GPIO12, 13 | UART tới RP2040: `TX`, `RX` | GPIO22, 23, 24 | `RUN`, `SWDIO`, `SWCLK` của RP2040 |
-| GPIO14, 15 | Console `TX`, `RX` | GPIO25 | Ngắt CAN |
-| GPIO16, 17, 21, 26, 27 | Báo lỗi nguồn: USB 1, USB 2, màn hình, eFuse, 5 V ngoài | CAM_GPIO0 | Bật nguồn hai camera |
+| GPIO4, 5, 6, 7 | UART2 `TX`, `RX`, `CTS`, `RTS` to J16 | GPIO18, 19 | `SYS` and `CAM` LEDs |
+| GPIO8, 9, 10, 11 | SPI0 `CE0`, `MISO`, `MOSI`, `SCLK` to CAN | GPIO20 | Button SW6 |
+| GPIO12, 13 | UART to RP2040: `TX`, `RX` | GPIO22, 23, 24 | RP2040 `RUN`, `SWDIO`, `SWCLK` |
+| GPIO14, 15 | Console `TX`, `RX` | GPIO25 | CAN interrupt |
+| GPIO16, 17, 21, 26, 27 | Power fault inputs: USB 1, USB 2, display, eFuse, external 5 V | CAM_GPIO0 | Power enable for both cameras |
 
-| RP2040 | Dùng cho | RP2040 | Dùng cho |
+| RP2040 | Function | RP2040 | Function |
 | --- | --- | --- | --- |
-| GPIO0, 1 | UART tới CM5: `TX`, `RX` | GPIO20, 21 | `INT1`, `FSYNC` của IMU |
-| GPIO2–7 | PWM1–PWM6 | GPIO22 | Cho phép PWM, mức thấp là bật |
-| GPIO8, 9, 10 | Encoder 1 `A`, `B`, `Z` | GPIO23 | Trạng thái dừng khẩn |
-| GPIO11, 12, 13 | Encoder 2 `A`, `B`, `Z` | GPIO24 | Nút SW7 |
-| GPIO14 | Trigger camera | GPIO25, 28 | LED trạng thái, LED dừng khẩn |
-| GPIO15 | Độ sáng đèn IR (PWM) | GPIO26, 27 | ADC đo điện áp vào, dòng vào |
-| GPIO16, 17, 18, 19 | SPI của IMU: `MISO`, `CS`, `SCK`, `MOSI` | GPIO29 | Để trống |
+| GPIO0, 1 | UART to CM5: `TX`, `RX` | GPIO20, 21 | IMU `INT1`, `FSYNC` |
+| GPIO2–7 | PWM1–PWM6 | GPIO22 | PWM enable, active low |
+| GPIO8, 9, 10 | Encoder 1 `A`, `B`, `Z` | GPIO23 | Emergency stop state |
+| GPIO11, 12, 13 | Encoder 2 `A`, `B`, `Z` | GPIO24 | Button SW7 |
+| GPIO14 | Camera trigger | GPIO25, 28 | Status LED, emergency stop LED |
+| GPIO15 | IR LED brightness (PWM) | GPIO26, 27 | ADC: input voltage, input current |
+| GPIO16, 17, 18, 19 | IMU SPI: `MISO`, `CS`, `SCK`, `MOSI` | GPIO29 | Not connected |
 
-Tín hiệu encoder đi qua cổng đảo U39 nên RP2040 đọc ngược mức. Chiều quay vẫn đúng vì A và B cùng đảo, còn xung `Z` phải đọc theo mức thấp.
+Encoder signals pass through the inverting buffer U39, so the RP2040 reads them inverted. The direction of rotation is still correct because A and B are both inverted, but the `Z` pulse must be read as active low.
 
 ## 5. Power
 
-| Đường nguồn | Tạo từ | Cấp cho |
+| Rail | Source | Supplies |
 | --- | --- | --- |
-| `VIN_EFUSE` | J2 → cầu chì F1 → chống ngược cực Q1 → eFuse U18, giới hạn 5 A | Ba mạch buck, đèn IR, mạch dừng khẩn |
-| `+5V` | **LT8645S** (U19), IC định mức 8 A | CM5, USB, HDMI, quạt, màn DSI, `+5V_EXT` |
-| `M2_3.3V` | **LMR33630** (U20), 3 A, bật khi CM5 cho phép | SSD |
-| `+3.3V` | **LMR33630** (U21), 3 A, bật sau khi CM5 chạy | RP2040, IMU, CAN, camera |
+| `VIN_EFUSE` | J2 → fuse F1 → reverse-polarity protection Q1 → eFuse U18, 5 A limit | Three buck converters, IR LED driver, emergency stop circuit |
+| `+5V` | **LT8645S** (U19), IC rated for 8 A | CM5, USB, HDMI, fan, DSI display, `+5V_EXT` |
+| `M2_3.3V` | **LMR33630** (U20), 3 A, enabled by the CM5 | SSD |
+| `+3.3V` | **LMR33630** (U21), 3 A, enabled after the CM5 starts | RP2040, IMU, CAN, cameras |
 | `+5V_EXT` | **TPS2065C** (U30), 1 A | J6, J15, J16, J17, J18 |
 
 > [!WARNING]
-> - Dùng adapter **12 VDC, 5 A, cực dương ở giữa**. Mạch chạy được từ 10 V, và jack J2 chỉ định mức tới 24 V.
-> - `+5V_EXT` chỉ cấp tổng cộng **1 A** cho cả năm đầu nối. Servo và động cơ phải có nguồn riêng.
+> - Use a **12 VDC, 5 A, center-positive** adapter. The circuit works from 10 V, and the J2 jack is rated for 24 V at most.
+> - `+5V_EXT` supplies a total of **1 A** shared by all five connectors. Servos and motors need their own power supply.
 
-Khi nút dừng khẩn hở mạch, U32 ngắt cả sáu ngõ PWM bằng phần cứng, không phụ thuộc firmware.
+When the emergency stop contact opens, U32 disables all six PWM outputs in hardware, independent of firmware.
 
 ## 6. PCB
 
-| Thông số | Giá trị |
+| Parameter | Value |
 | --- | --- |
-| Kích thước | 160 × 110 mm, 4 lỗ vít M3, 3 fiducial |
-| Stackup | JLC06161H-3313, đồng ngoài 1 oz, đồng trong 0.5 oz |
-| Các lớp | `F.Cu` linh kiện và tín hiệu nhanh · `In1` GND · `In2` tín hiệu chậm · `In3` nguồn · `In4` GND · `B.Cu` tín hiệu nhanh |
-| Cách đi dây | Kiểu X-Y: `In2` đi ngang, dây chậm trên `B.Cu` đi dọc, các bus đi thành bó song song |
-| Cặp 90 Ω | PCIe, USB 3.0, USB 2.0: rộng 0.161 mm, khe 0.25 mm |
-| Cặp 100 Ω | HDMI, MIPI, Ethernet: rộng 0.1278 mm, khe 0.25 mm |
-| Lệch P/N | Đã cân về 0 mm, riêng một cặp USB 2.0 còn 0.04 mm (tính từ file) |
-| Anten CM5 | Module đặt sát mép phải, vùng 8.5 × 15 mm dưới anten không có đồng ở cả 6 lớp |
+| Size | 160 × 110 mm, 4 × M3 mounting holes, 3 fiducials |
+| Stackup | JLC06161H-3313, 1 oz outer copper, 0.5 oz inner copper |
+| Layers | `F.Cu` components and high-speed signals · `In1` GND · `In2` low-speed signals · `In3` power · `In4` GND · `B.Cu` high-speed signals |
+| Routing style | X-Y rule: horizontal on `In2`, vertical for low-speed traces on `B.Cu`, buses routed as parallel bundles |
+| 90 Ω pairs | PCIe, USB 3.0, USB 2.0: 0.161 mm wide, 0.25 mm gap |
+| 100 Ω pairs | HDMI, MIPI, Ethernet: 0.1278 mm wide, 0.25 mm gap |
+| P/N skew | Tuned to 0 mm, except one USB 2.0 pair at 0.04 mm (calculated from the layout) |
+| CM5 antenna | Module placed at the right edge, with an 8.5 × 15 mm copper-free area under the antenna on all 6 layers |
 
-| Phía cổng kết nối | Mặt trên |
+| Connector side | Top side |
 | :---: | :---: |
-| ![Ảnh 3D phía cổng kết nối](images/board_3D_ports.jpg) | ![Ảnh 3D mặt trên](images/board_top.jpg) |
+| ![3D view of the connector side](images/board_3D_ports.jpg) | ![3D view of the top side](images/board_top.jpg) |
 
-| Mặt dưới | `F.Cu`: linh kiện, tín hiệu nhanh |
+| Bottom side | `F.Cu`: components, high-speed signals |
 | :---: | :---: |
-| ![Ảnh 3D mặt dưới](images/board_bottom.jpg) | ![Lớp F.Cu](images/F_cu.png) |
+| ![3D view of the bottom side](images/board_bottom.jpg) | ![F.Cu layer](images/F_cu.png) |
 
-| `In1.Cu`: GND | `In2.Cu`: tín hiệu chậm |
+| `In1.Cu`: GND | `In2.Cu`: low-speed signals |
 | :---: | :---: |
-| ![Lớp In1.Cu](images/In1_cu.png) | ![Lớp In2.Cu](images/In2_cu.png) |
+| ![In1.Cu layer](images/In1_cu.png) | ![In2.Cu layer](images/In2_cu.png) |
 
-| `In3.Cu`: nguồn | `In4.Cu`: GND |
+| `In3.Cu`: power | `In4.Cu`: GND |
 | :---: | :---: |
-| ![Lớp In3.Cu](images/In3_cu.png) | ![Lớp In4.Cu](images/In4_cu.png) |
+| ![In3.Cu layer](images/In3_cu.png) | ![In4.Cu layer](images/In4_cu.png) |
 
-| `B.Cu`: tín hiệu nhanh, dây dọc |
+| `B.Cu`: high-speed signals, vertical traces |
 | :---: |
-| ![Lớp B.Cu](images/B_cu.png) |
+| ![B.Cu layer](images/B_cu.png) |
 
-Ảnh được dựng từ file KiCad, chưa phải ảnh bo thật.
+All images are rendered from the KiCad files, not photos of a real board.
 
 ## 7. Project Files
 
 ```text
 Stereo_Vision_Brain/
-├── Stereo_Vision_Brain.kicad_pro    # mở file này trước
-├── Stereo_Vision_Brain.kicad_sch    # trang CM5
-├── ssd-m2.kicad_sch                 # khe M.2
+├── Stereo_Vision_Brain.kicad_pro    # open this file first
+├── Stereo_Vision_Brain.kicad_sch    # CM5 sheet
+├── ssd-m2.kicad_sch                 # M.2 slot
 ├── can-fd.kicad_sch                 # CAN FD
 ├── rp2040.kicad_sch                 # RP2040, flash, IMU
 ├── usb3_a.kicad_sch                 # USB 3.0
 ├── screen.kicad_sch                 # HDMI, DSI
-├── power.kicad_sch                  # nguồn
+├── power.kicad_sch                  # power supplies
 ├── ethernet.kicad_sch               # Ethernet
-├── camera.kicad_sch                 # camera, trigger, đèn IR
-├── flash-debug.kicad_sch            # USB-C nạp eMMC, console
-├── io.kicad_sch                     # PWM, encoder, UART, dừng khẩn
-├── Stereo_Vision_Brain.kicad_pcb    # PCB 6 lớp
-├── Stereo_Vision_Brain.kicad_dru    # luật khoảng cách riêng
-├── sym-lib-table, fp-lib-table      # khai báo thư viện, trỏ vào lib/
-├── lib/                             # symbol, footprint, mô hình 3D
-├── schematic.pdf                    # schematic, 11 trang
-└── images/                          # ảnh 3D và ảnh từng lớp
+├── camera.kicad_sch                 # cameras, trigger, IR LED
+├── flash-debug.kicad_sch            # USB-C for eMMC flashing, console
+├── io.kicad_sch                     # PWM, encoders, UART, emergency stop
+├── Stereo_Vision_Brain.kicad_pcb    # 6-layer PCB
+├── Stereo_Vision_Brain.kicad_dru    # custom design rules
+├── sym-lib-table, fp-lib-table      # library tables, pointing to lib/
+├── lib/                             # symbols, footprints, 3D models
+├── schematic.pdf                    # schematic, 11 pages
+└── images/                          # 3D views and layer images
 ```
 
-### Mở project
+### Opening the project
 
-1. Cài **KiCad 10** trở lên. Các bản cũ hơn không mở được file này.
-2. Tải repo về, hoặc chạy `git clone https://github.com/minhtenlado/Stereo_Vision_Brain.git`.
-3. Mở `Stereo_Vision_Brain.kicad_pro`.
+1. Install **KiCad 10** or later. Older versions cannot open these files.
+2. Download the repository, or run `git clone https://github.com/minhtenlado/Stereo_Vision_Brain.git`.
+3. Open `Stereo_Vision_Brain.kicad_pro`.
 
-Không cần cài thêm thư viện: symbol, footprint và mô hình 3D đều nằm trong [`lib/`](lib/). Khi sao chép, giữ `lib/` nằm cạnh file `.kicad_pro`.
+No extra libraries are needed: all symbols, footprints and 3D models are in [`lib/`](lib/). When copying the project, keep `lib/` next to the `.kicad_pro` file.
 
 ## 8. Project Status
 
-**Đã xong**
+**Done**
 
-- [x] Schematic 11 trang.
-- [x] PCB 6 lớp đi dây xong, 314 net khớp với schematic.
-- [x] Cân độ dài P/N cho các cặp vi sai.
-- [x] Thư viện nằm trọn trong project, mở được trên máy không cài thư viện KiCad.
+- [x] 11-page schematic.
+- [x] 6-layer PCB fully routed, 314 nets matching the schematic.
+- [x] P/N length matching for the differential pairs.
+- [x] Self-contained library, with no dependency on the KiCad standard libraries.
 
-**Trước khi đặt bo**
+**Before ordering boards**
 
-- [ ] Chạy ERC và DRC lần cuối trên KiCad 10.
-- [ ] So thứ tự chân của J8, J9, J19 với cáp camera và cáp màn hình thật.
-- [ ] Xuất Gerber, drill, BOM và tọa độ linh kiện.
+- [ ] Run the final ERC and DRC in KiCad 10.
+- [ ] Check the pin order of J8, J9 and J19 against the actual camera and display cables.
+- [ ] Export Gerber, drill, BOM and component placement files.
 
-U1 trong BOM là hai socket 100 chân Hirose DF40C-100DS-0.4V(51) và bốn trụ đỡ 1.5 mm, không phải module CM5.
+In the BOM, U1 stands for two 100-pin Hirose DF40C-100DS-0.4V(51) receptacles and four 1.5 mm spacers, not the CM5 module itself.
 
-**Sau khi lắp mẫu**
+**After assembling the prototype**
 
-- [ ] Đo các đường nguồn, dòng tiêu thụ và nhiệt độ của U18, U19, U20, U21.
-- [ ] Thử PCIe, USB 3.0, Ethernet, HDMI, hai camera và màn DSI.
-- [ ] Thử CAN FD, PWM, encoder, IMU, trigger và mạch dừng khẩn.
-- [ ] Viết firmware cho RP2040.
+- [ ] Measure the power rails, current draw and temperature of U18, U19, U20 and U21.
+- [ ] Test PCIe, USB 3.0, Ethernet, HDMI, both cameras and the DSI display.
+- [ ] Test CAN FD, PWM, encoders, IMU, trigger and the emergency stop circuit.
+- [ ] Write the RP2040 firmware.
 
 ## 9. License
 
-- **Phần cứng:** repo chưa có file `LICENSE`, nên việc công khai không đồng nghĩa với cho phép sao chép, sửa đổi hay thương mại hóa.
-- **Thư viện và mô hình 3D của bên thứ ba:** giữ giấy phép riêng, xem [`lib/README.md`](lib/README.md).
+- **Hardware:** this repository has no `LICENSE` file yet. Making it public does not grant permission to copy, modify or commercialize the design.
+- **Third-party libraries and 3D models:** these keep their own licenses, see [`lib/README.md`](lib/README.md).
 
 ---
 

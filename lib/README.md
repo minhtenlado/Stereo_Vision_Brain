@@ -1,16 +1,16 @@
-# Thư viện KiCad của Stereo Vision Brain
+# Stereo Vision Brain KiCad Library
 
-Thư mục này chứa toàn bộ symbol, footprint và mô hình 3D mà schematic và PCB đang dùng. `sym-lib-table` và `fp-lib-table` ở thư mục gốc trỏ vào đây bằng `${KIPRJMOD}`, nên mở project trên máy khác không cần cài thêm thư viện. Thông tin về bo nằm ở [README chính](../README.md).
+This folder holds every symbol, footprint and 3D model used by the schematic and PCB. `sym-lib-table` and `fp-lib-table` in the project root point here through `${KIPRJMOD}`, so the project opens on another computer without installing extra libraries. For information about the board, see the [main README](../README.md).
 
-| Đường dẫn | Nội dung |
+| Path | Contents |
 | --- | --- |
-| `symbols/Stereo_Vision_Brain.kicad_sym` | 71 symbol |
-| `footprints/Stereo_Vision_Brain.pretty/` | 70 footprint |
-| `3dmodels/` | 66 mô hình STEP |
+| `symbols/Stereo_Vision_Brain.kicad_sym` | 71 symbols |
+| `footprints/Stereo_Vision_Brain.pretty/` | 70 footprints |
+| `3dmodels/` | 66 STEP models |
 
-## Linh kiện chính
+## Main components
 
-| Trên bo | Symbol | Footprint |
+| Reference | Symbol | Footprint |
 | --- | --- | --- |
 | U1 | `CM5108064B` | `MODULE_CM5108064B` |
 | U2 | `MCP2518FD-xQBB` | `DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm` |
@@ -46,13 +46,13 @@ Thư mục này chứa toàn bộ symbol, footprint và mô hình 3D mà schemat
 | FL1 | `Choke_CommonMode_FerriteCore_1423` | `L_CommonModeChoke_TDK_ACT45B` |
 | F1 | `Fuse` | `Fuse_Littelfuse-NANO2-451_453` |
 
-Điện trở, tụ, cuộn cảm, LED và các connector JST dùng symbol chung (`R`, `C`, `L`, `LED`, `Conn_01x0N_MountingPin`...) với footprint theo kích thước hoặc mã linh kiện.
+Resistors, capacitors, inductors, LEDs and JST connectors use generic symbols (`R`, `C`, `L`, `LED`, `Conn_01x0N_MountingPin`...) with footprints chosen by size or part number.
 
-File 3D trùng tên với footprint, trừ chín trường hợp:
+Each 3D file has the same name as its footprint, with nine exceptions:
 
-| Footprint | File 3D |
+| Footprint | 3D file |
 | --- | --- |
-| `MODULE_CM5108064B` | `CM5108064B.step`, và `CM5_connector.step` dùng hai lần |
+| `MODULE_CM5108064B` | `CM5108064B.step`, plus `CM5_connector.step` used twice |
 | `Analog_LQFN-32-6EP_4x6mm_P0.5mm_ThermalVias` | `LQFN-32_4x6mm_LT8645S.step` |
 | `DFN-14-1EP_3x4.5mm_P0.65mm_EP1.65x4.25mm` | `VDFN-14-1EP_3x4.5mm_P0.65mm.step` |
 | `HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm_Mask2.96x2.96mm_ThermalVias` | `HTSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3.4x6.5mm.step` |
@@ -62,34 +62,34 @@ File 3D trùng tên với footprint, trừ chín trường hợp:
 | `Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm_ThermalVias` | `HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step` |
 | `WQFN-42-1EP_3.5x9mm_P0.5mm_EP2.05x7.55mm_ThermalVias` | `WQFN-42-1EP_3.5x9mm_P0.5mm.step` |
 
-Lỗ bắt vít, fiducial, jumper hàn và ba điểm đo TP1–TP3 không có mô hình 3D vì không phải linh kiện.
+Mounting holes, fiducials, solder jumpers and the three test points TP1–TP3 have no 3D model because they are not physical parts.
 
-## Dùng lại trong project khác
+## Reusing the library in another project
 
-1. Chép thư mục `lib/` vào cạnh file `.kicad_pro` của project đó.
-2. Vào **Preferences > Manage Symbol Libraries**, thẻ **Project Specific Libraries**, thêm `${KIPRJMOD}/lib/symbols/Stereo_Vision_Brain.kicad_sym`.
-3. Vào **Preferences > Manage Footprint Libraries**, cũng ở thẻ đó, thêm `${KIPRJMOD}/lib/footprints/Stereo_Vision_Brain.pretty`.
-4. Đặt nickname `Stereo_Vision_Brain` cho cả hai, vì symbol gọi footprint theo tên này.
+1. Copy the `lib/` folder next to that project's `.kicad_pro` file.
+2. In **Preferences > Manage Symbol Libraries**, on the **Project Specific Libraries** tab, add `${KIPRJMOD}/lib/symbols/Stereo_Vision_Brain.kicad_sym`.
+3. In **Preferences > Manage Footprint Libraries**, on the same tab, add `${KIPRJMOD}/lib/footprints/Stereo_Vision_Brain.pretty`.
+4. Use the nickname `Stereo_Vision_Brain` for both, because the symbols refer to their footprints by this name.
 
-Không đổi tên thư mục `lib/`, vì đường dẫn 3D trong footprint là `${KIPRJMOD}/lib/3dmodels/`.
+Do not rename the `lib/` folder: the footprints load their 3D models from `${KIPRJMOD}/lib/3dmodels/`.
 
-## Khác với thư viện gốc
+## Changes from the original libraries
 
-- Pad tản nhiệt và via dưới U3, U29, U40, chân GND của U1, chân 3 và 8 của `USON-10`, chân GND của cổng USB-C nối thẳng vào vùng đồng (Solid), giống trên bo.
-- Footprint `HDMI_Micro-D_Molex_46765-1xxx` thu nhỏ vùng cấm và đặt clearance 0.1 mm để đi được dây ra khỏi cổng.
-- Footprint `USB3_A_Molex_48406-0001_Horizontal_Stacked` dùng thermal gap 0.25 mm ở bốn chân GND.
-- Footprint filter của connector và LED bỏ phần tên thư viện để khớp với tên thư viện chung ở đây.
-- Mọi symbol và footprint đã đổi sang tên thư viện `Stereo_Vision_Brain`.
+- The thermal pads and vias under U3, U29 and U40, the GND pins of U1, pins 3 and 8 of `USON-10`, and the GND pins of the USB-C ports connect solidly to the copper zones, as on the board.
+- `HDMI_Micro-D_Molex_46765-1xxx` has a smaller keepout area and 0.1 mm clearance so that traces can leave the connector.
+- `USB3_A_Molex_48406-0001_Horizontal_Stacked` uses a 0.25 mm thermal gap on its four GND pins.
+- The footprint filters of the connectors and LEDs no longer include a library name, so they match this combined library.
+- All symbols and footprints now use the library name `Stereo_Vision_Brain`.
 
-## Nguồn và giấy phép
+## Sources and licenses
 
-| Thành phần | Nguồn | Giấy phép |
+| Item | Source | License |
 | --- | --- | --- |
-| `CM5108064B` (symbol, footprint, STEP), symbol `525592253` và `RJ45_WE_74991114412`, footprint `CSI_Camera_connector` và `WE-RJ45_74991114412` | SnapMagic Search (SnapEDA), đã chỉnh sửa | [CC BY-SA 4.0](https://support.snapmagic.com/en/articles/2957814-what-is-the-license-for-symbols-and-footprints) kèm Design Exception 1.0 |
-| `WE-RJ45_74991114412.step` | Würth Elektronik | Theo điều khoản của Würth Elektronik |
+| `CM5108064B` (symbol, footprint, STEP), symbols `525592253` and `RJ45_WE_74991114412`, footprints `CSI_Camera_connector` and `WE-RJ45_74991114412` | SnapMagic Search (SnapEDA), modified | [CC BY-SA 4.0](https://support.snapmagic.com/en/articles/2957814-what-is-the-license-for-symbols-and-footprints) with Design Exception 1.0 |
+| `WE-RJ45_74991114412.step` | Würth Elektronik | Würth Elektronik terms apply |
 | `M2_Slot_KeyM_H5.8_*` (symbol, footprint, STEP) | [minhtenlado/kicad-m2-ssd-library](https://github.com/minhtenlado/kicad-m2-ssd-library) | MIT |
-| `CSI_Camera_connector.step`, `USB3_A_Molex_48406-0001_Horizontal_Stacked.step`, `CM5_connector.step` | Vẽ đơn giản theo kích thước linh kiện. Chỉ để xem vị trí, không dùng để kiểm tra lắp vỏ | Thuộc project này |
-| `LQFN-32_4x6mm_LT8645S.step`, `VDFN-14-1EP_3x4.5mm_P0.65mm.step`, `WQFN-42-1EP_3.5x9mm_P0.5mm.step`, `L_CommonModeChoke_TDK_ACT45B.step`, `Fuse_Littelfuse-NANO2-451_453.step` | Vẽ theo kích thước trong datasheet | Thuộc project này |
-| Symbol `LT8645S`, `TS3DV642`; footprint `Analog_LQFN-32-6EP_4x6mm_P0.5mm_ThermalVias`, `L_CommonModeChoke_TDK_ACT45B` | Vẽ theo datasheet | Thuộc project này |
-| Symbol `C_0402_10pF_16V_NP0_YAGEO`, `C_0603_100nF_25V_X7R_Murata`, `C_1206_100uF_10V_X5R_Murata` | Thư viện linh kiện của DevBriX | Theo DevBriX |
-| Phần còn lại | Thư viện chuẩn KiCad 10, một số đã chỉnh sửa | CC-BY-SA 4.0 kèm [ngoại lệ cho thiết kế điện tử](https://www.kicad.org/libraries/license/) |
+| `CSI_Camera_connector.step`, `USB3_A_Molex_48406-0001_Horizontal_Stacked.step`, `CM5_connector.step` | Simplified models drawn to the component dimensions. For visual placement only, not for enclosure fit checks | Part of this project |
+| `LQFN-32_4x6mm_LT8645S.step`, `VDFN-14-1EP_3x4.5mm_P0.65mm.step`, `WQFN-42-1EP_3.5x9mm_P0.5mm.step`, `L_CommonModeChoke_TDK_ACT45B.step`, `Fuse_Littelfuse-NANO2-451_453.step` | Drawn from datasheet dimensions | Part of this project |
+| Symbols `LT8645S`, `TS3DV642`; footprints `Analog_LQFN-32-6EP_4x6mm_P0.5mm_ThermalVias`, `L_CommonModeChoke_TDK_ACT45B` | Drawn from the datasheet | Part of this project |
+| Symbols `C_0402_10pF_16V_NP0_YAGEO`, `C_0603_100nF_25V_X7R_Murata`, `C_1206_100uF_10V_X5R_Murata` | DevBriX component library | DevBriX terms apply |
+| Everything else | KiCad 10 standard libraries, some modified | CC-BY-SA 4.0 with an [exception for electronic designs](https://www.kicad.org/libraries/license/) |

@@ -1,5 +1,5 @@
-# File KiCad là văn bản: Git tự chuẩn hóa ký tự xuống dòng
+# KiCad files are plain text: let Git normalize line endings
 * text=auto
 
-# Mô hình 3D giữ nguyên từng byte, không so sánh từng dòng
+# Keep 3D models byte for byte and skip line diffs
 *.step -text -diff
