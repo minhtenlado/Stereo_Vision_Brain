@@ -1,0 +1,21 @@
+(version 1)
+(rule "J4 fanout"
+  (condition "A.intersectsCourtyard('J4') && B.intersectsCourtyard('J4')")
+  (constraint clearance (min 0.1mm)))
+(rule "FPC connector pads"
+  (condition "A.Type == 'Track' && (B.memberOfFootprint('J8') || B.memberOfFootprint('J9') || B.memberOfFootprint('J19'))")
+  (constraint clearance (min 0.13mm)))
+(rule "Q1 pads"
+  (condition "A.memberOfFootprint('Q1') && B.memberOfFootprint('Q1')")
+  (constraint clearance (min 0.13mm)))
+(rule "USB-C locating pegs"
+  (condition "(A.memberOfFootprint('J12') && B.memberOfFootprint('J12')) || (A.memberOfFootprint('J13') && B.memberOfFootprint('J13'))")
+  (constraint hole_clearance (min 0.19mm)))
+(rule "J3 pin 13 on the back"
+  (layer "B.Cu")
+  (condition "A.memberOfFootprint('J3')")
+  (constraint min_resolved_spokes 1))
+(rule "Diff pair to copper pour"
+  (layer outer)
+  (condition "A.Type == 'Track' && B.Type == 'Zone' && (A.NetClass == 'DIFF_100' || A.NetClass == 'DIFF_90')")
+  (constraint clearance (min 0.4mm)))

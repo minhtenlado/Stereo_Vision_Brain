@@ -1,0 +1,5 @@
+# File KiCad là văn bản: Git tự chuẩn hóa ký tự xuống dòng
+* text=auto
+
+# Mô hình 3D giữ nguyên từng byte, không so sánh từng dòng
+*.step -text -diff

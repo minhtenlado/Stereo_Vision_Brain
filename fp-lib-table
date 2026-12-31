@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Stereo_Vision_Brain") (type "KiCad") (uri "${KIPRJMOD}/lib/footprints/Stereo_Vision_Brain.pretty") (options "") (descr "All footprints of this project"))
+)
